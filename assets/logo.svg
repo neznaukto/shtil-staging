@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Штиль — солнце над тихой водой">
+  <circle cx="50" cy="34" r="17" fill="none" stroke="#B5451D" stroke-width="14"/>
+  <path d="M12 68h76" fill="none" stroke="#0E4B46" stroke-width="14" stroke-linecap="round"/>
+  <path d="M31 85h38" fill="none" stroke="#0E4B46" stroke-width="14" stroke-linecap="round" opacity=".55"/>
+</svg>

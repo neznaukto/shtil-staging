@@ -1,5 +1,22 @@
 # История версий «Штиль»
 
+## 1.2.7-dev.1 — 17.12.2026
+
+Профессиональная схема работы: ветка dev — стенд, main — прод, деплой через GitHub Actions.
+
+- Ветка `dev`: push автоматически синхронизирует `neznaukto/shtil-staging`
+  (Pages стенда: https://neznaukto.github.io/shtil-staging/).
+- Ветка `main` и теги `vX.Y.Z`: GitHub Actions собирает сайт и деплоит его в Pages
+  репозитория `neznaukto/shtil` (https://neznaukto.github.io/shtil/).
+- `.github/workflows/deploy.yml`: push dev → стенд, push main/тег → прод,
+  ручной запуск по ветке или тегу (откат на предыдущий релиз).
+- `CONTRIBUTING.md`: feature→dev→стенд→main→тег, правила версий и отката.
+- `STAGING_TOKEN` в Actions Secrets — кросс-репо push в репозиторий стенда.
+- Dev-версия приложения: 1.2.7-dev.1.
+
+Проверки: стенд 1.2.7-dev.1 (живой каталог, поиск, карточка товара), прод 1.2.6
+(живой каталог, поиск, карточка товара).
+
 ## 1.2.6 — 15.12.2026
 
 Самовывоз: время выбирается двумя полями «Начало» и «Конец».

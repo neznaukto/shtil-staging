@@ -724,7 +724,7 @@ input[type=date].field-input{color-scheme:light}
 (function(){
 'use strict';
 /* ============================================================
-   ШТИЛЬ · каталог (Балашиха / Владивосток / Москва(Котельники)) · версия 1.2.7-dev.1
+   ШТИЛЬ · каталог (Балашиха / Владивосток / Москва(Котельники)) · версия 1.2.7
    Данные товаров приходят с боевого моста Apps Script по JSONP.
    Каталог кэшируется в localStorage по складам и рисуется мгновенно,
    затем в фоне проверяется api=sync и догружаются изменившиеся артикулы
@@ -734,7 +734,7 @@ input[type=date].field-input{color-scheme:light}
 ============================================================ */
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
-var APP_VERSION = '1.2.7-dev.1';
+var APP_VERSION = '1.2.7';
 var DEMO = /(?:^|[?&])demo=1(?:&|$)/.test(location.search);
 var PAGE_SIZE = 12;
 var MESSENGER = 'Telegram';
@@ -1056,7 +1056,7 @@ function liveSpecs(r){
   put('Бренд',r.brand);
   put('Длина',r.length,'см');put('Ширина',r.width,'см');put('Толщина',r.thickness,'см');
   put('Давление',r.pressure,'PSI');put('Вес',r.weight,'кг');put('Максимальная нагрузка',r.load,'кг');
-  put('Слои',r.layers||r.quality);put('Материал',r.material);
+  if(isTwoLayer(r.layers||r.quality))put('Слои',r.layers||r.quality);put('Материал',r.material);
   put('Тип отопителя',r.heaterType);put('Мощность',r.power,'кВт');put('Питание',r.supply);
   put('Выходов',r.outlets);put('Возраст',r.age);put('Комплектация',r.equipment);
   return out;
@@ -1221,8 +1221,8 @@ function openProduct(sku){
   els.pmFoot.innerHTML='<span class="stepper" data-max="'+p.stock+'"><button class="step-btn" type="button" data-action="step" data-dir="-1" aria-label="Уменьшить количество" disabled>'+icon('minus')+'</button><span class="step-val">1</span><button class="step-btn" type="button" data-action="step" data-dir="1" aria-label="Увеличить количество"'+(p.stock<=1?' disabled':'')+'>'+icon('plus')+'</button></span><button class="btn btn-primary" type="button" data-action="add" data-sku="'+p.sku+'"'+(p.stock<=0?' disabled':'')+'>'+icon('cart')+'В корзину</button><button class="btn btn-ghost" type="button" data-action="zoom" data-src="'+resolveImg(imgs[0])+'">'+icon('eye')+'Увеличить</button>';
   els.pmBody.scrollTop=0;openOverlay(els.productModal);syncURL();galleryGo(0);
 }
-function specRowsHTML(p){var a=p.attrs||{},rows=[],d=[];if(a.length)d.push(fmtVal(a.length));if(a.width)d.push(fmtVal(a.width));if(a.thickness)d.push(fmtVal(a.thickness));if(d.length)rows.push(['Габариты',d.join(' × ')+' см']);if(a.load)rows.push(['Нагрузка',a.load+' кг']);if(p.brand)rows.push(['Бренд',p.brand]);if(p.layers)rows.push(['Материал',p.layers]);var eq=null,rest=[];for(var i2=0;i2<(p.specs||[]).length;i2++){var k=p.specs[i2][0];if(k==='Комплектация')eq=p.specs[i2][1];else if(k!=='Бренд'&&k!=='Длина'&&k!=='Ширина'&&k!=='Толщина'&&k!=='Максимальная нагрузка')rest.push(p.specs[i2]);}if(eq)rows.push(['Комплектация',eq.split(/,\s*/).join('\n')]);if(p.cat==='acc'||p.cat==='heat')rows=rows.concat(rest);return rows.length?'<dl class="spec-list">'+rows.map(function(r){return '<div class="spec-row"><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>';}).join('')+'</dl>':'';}
-function cardSpecs(p){var a=p.attrs||{},d=[];if(a.length)d.push(fmtVal(a.length));if(a.width)d.push(fmtVal(a.width));if(a.thickness)d.push(fmtVal(a.thickness));var h='';if(d.length)h+='<div class="card-spec"><span>Габариты</span><b>'+d.join(' × ')+' см</b></div>';if(a.load)h+='<div class="card-spec"><span>Максимальная нагрузка</span><b>'+a.load+' кг</b></div>';return h;}function layersBadge(p){return p.layers?'<span class="badge badge-layers">'+esc(p.layers)+'</span>':'';}
+function specRowsHTML(p){var a=p.attrs||{},rows=[],d=[];if(a.length)d.push(fmtVal(a.length));if(a.width)d.push(fmtVal(a.width));if(a.thickness)d.push(fmtVal(a.thickness));if(d.length)rows.push(['Габариты',d.join(' × ')+' см']);if(a.load)rows.push(['Нагрузка',a.load+' кг']);if(p.brand)rows.push(['Бренд',p.brand]);if(isTwoLayer(p.layers))rows.push(['Материал',p.layers]);var eq=null,rest=[];for(var i2=0;i2<(p.specs||[]).length;i2++){var k=p.specs[i2][0];if(k==='Комплектация')eq=p.specs[i2][1];else if(k!=='Бренд'&&k!=='Длина'&&k!=='Ширина'&&k!=='Толщина'&&k!=='Максимальная нагрузка')rest.push(p.specs[i2]);}if(eq)rows.push(['Комплектация',eq.split(/,\s*/).join('\n')]);if(p.cat==='acc'||p.cat==='heat')rows=rows.concat(rest);return rows.length?'<dl class="spec-list">'+rows.map(function(r){return '<div class="spec-row"><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>';}).join('')+'</dl>':'';}
+function cardSpecs(p){var a=p.attrs||{},d=[];if(a.length)d.push(fmtVal(a.length));if(a.width)d.push(fmtVal(a.width));if(a.thickness)d.push(fmtVal(a.thickness));var h='';if(d.length)h+='<div class="card-spec"><span>Габариты</span><b>'+d.join(' × ')+' см</b></div>';if(a.load)h+='<div class="card-spec"><span>Максимальная нагрузка</span><b>'+a.load+' кг</b></div>';return h;}function isTwoLayer(v){var s=String(v==null?'':v).trim().toLowerCase();return /^(двух|дву|2)[\s-]?слойн/.test(s);}function layersBadge(p){return isTwoLayer(p.layers)?'<span class="badge badge-layers">'+esc(p.layers)+'</span>':'';}
 function optLine(p){return p.price5?'<div class="card-opt"><b>'+fmtMoney(p.price5)+'</b><span>от 20 шт.</span></div>':'';}
 function contactLinks(p){var q=encodeURIComponent('Здравствуйте! Интересует '+p.name+', артикул '+p.art+'. Подскажите по наличию и доставке.');return '<div class="contact-strip"><span class="contact-label">Связаться</span>'+'<a class="contact-ic c-tg" href="https://t.me/supsupich" target="_blank" rel="noopener" aria-label="Написать в Telegram">'+icon('tg')+'</a>'+'<a class="contact-ic c-wa" href="https://wa.me/79516943795?text='+q+'" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">'+icon('wa')+'</a>'+'<a class="contact-ic c-max" href="https://max.ru/supsupich" target="_blank" rel="noopener" aria-label="Написать в MAX">'+icon('max')+'</a>'+'<a class="contact-ic c-vk" href="https://vk.com/im?sel=-43756692&msg='+q+'" target="_blank" rel="noopener" aria-label="Написать в VK">'+icon('vk')+'</a></div>';}
 function shareBlock(p){var url=location.origin+location.pathname+'?art='+encodeURIComponent(p.art);return '<h4 class="pm-h4">Поделиться</h4><div class="pd-share">'+'<button class="share-btn" type="button" data-action="share" data-net="tg" data-url="'+esc(url)+'"><span class="contact-ic c-tg">'+icon('tg')+'</span>Telegram</button>'+'<button class="share-btn" type="button" data-action="share" data-net="wa" data-url="'+esc(url)+'"><span class="contact-ic c-wa">'+icon('wa')+'</span>WhatsApp</button>'+'<button class="share-btn" type="button" data-action="share" data-net="max" data-url="'+esc(url)+'"><span class="contact-ic c-max">'+icon('max')+'</span>MAX</button>'+'<button class="share-btn" type="button" data-action="share" data-net="vk" data-url="'+esc(url)+'"><span class="contact-ic c-vk">'+icon('vk')+'</span>VK</button></div><div class="share-actions"><button class="btn btn-ghost btn-block" type="button" data-action="share" data-net="copy" data-url="'+esc(url)+'">'+icon('copy')+'Копировать ссылку</button><button class="btn btn-primary btn-block" type="button" data-action="share" data-net="native" data-url="'+esc(url)+'">'+icon('send')+'Поделиться…</button></div>';}

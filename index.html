@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F4EFE6">
 <meta name="description" content="ШТИЛЬ — каталог товаров: сапборды, каяки, катамараны, аксессуары и отопители. Склады Балашиха и Владивосток.">
-<title>ШТИЛЬ — каталог товаров</title>
+<title>Склад Владивосток — ШТИЛЬ</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23F4EFE6'/%3E%3Ccircle cx='24' cy='19' r='8' fill='none' stroke='%23B5451D' stroke-width='3.4'/%3E%3Cpath d='M7 33h34M14 40h20' fill='none' stroke='%230E4B46' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/unbounded@5/index.css">
@@ -734,7 +734,7 @@ input[type=date].field-input{color-scheme:light}
 ============================================================ */
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
-var APP_VERSION = '1.2.7';
+var APP_VERSION = '1.2.8';
 var DEMO = /(?:^|[?&])demo=1(?:&|$)/.test(location.search);
 var PAGE_SIZE = 12;
 var MESSENGER = 'Telegram';
@@ -907,7 +907,7 @@ var SEED_ITEMS=[
   mkP(7106,'Отопитель Теплостар 2Д-12','heat','vld','Теплостар',25900,29900,0,['art:heater','art:heater-detail'],{power:2,volt:'12 В'},HEAT_DESC,[['Мощность','2 кВт'],['Напряжение','12 В'],['Расход топлива','до 0,24 л/ч'],['Бренд','Теплостар'],['Комплектация','Пульт, бак, выхлоп, монтаж']])
 ];
 /* ================= состояние ================= */
-var S = {wh:'bal',cat:'all',sub:'all',q:'',sort:'cheap',view:'cards',favOnly:false,filters:{},page:PAGE_SIZE,data:[],memo:MEMO_LINES,loaded:false,loadError:false,cart:[],favs:[],co:{},coMode:'shipping',lastOrder:null,lastPayload:null,sending:false,modalSku:null,galleryIdx:0};
+var S = {wh:'vld',cat:'all',sub:'all',q:'',sort:'cheap',view:'cards',favOnly:false,filters:{},page:PAGE_SIZE,data:[],memo:MEMO_LINES,loaded:false,loadError:false,cart:[],favs:[],co:{},coMode:'shipping',lastOrder:null,lastPayload:null,sending:false,modalSku:null,galleryIdx:0};
 var els = {loader:$('#loader'),loadPct:$('#loadPct'),loadBar:$('#loadBar'),loadStage:$('#loadStage'),topbar:$('#topbar'),favBtn:$('#favBtn'),favCount:$('#favCount'),cartBtn:$('#cartBtn'),cartCount:$('#cartCount'),unitsVal:$('#unitsVal'),searchInput:$('#searchInput'),searchClear:$('#searchClear'),filtersBtn:$('#filtersBtn'),filtersCount:$('#filtersCount'),catChips:$('#catChips'),subChips:$('#subChips'),resultsLine:$('#resultsLine'),syncNote:$('#syncNote'),sortSelect:$('#sortSelect'),grid:$('#grid'),table:$('#table'),emptyState:$('#emptyState'),loadError:$('#loadError'),moreWrap:$('#moreWrap'),bulkBtn:$('#bulkBtn'),scrim:$('#scrim'),filtersPanel:$('#filtersPanel'),filtersBody:$('#filtersBody'),cartDrawer:$('#cartDrawer'),cartBody:$('#cartBody'),cartFoot:$('#cartFoot'),cartTitleCount:$('#cartTitleCount'),productModal:$('#productModal'),pmBadges:$('#pmBadges'),pmViewport:$('#pmViewport'),pmTrack:$('#pmTrack'),pmPrev:$('#pmPrev'),pmNext:$('#pmNext'),pmDots:$('#pmDots'),pmBody:$('#pmBody'),pmFoot:$('#pmFoot'),coWrap:$('#coWrap'),okNumber:$('#okNumber'),okMsgLine:$('#okMsgLine'),errReason:$('#errReason'),limitText:$('#limitText')};
 function catById(id){var i;for(i=0;i<CATS.length;i++){if(CATS[i].id===id)return CATS[i];}return CATS[0];}
 function findP(sku){var i;for(i=0;i<S.data.length;i++){if(S.data[i].sku===String(sku))return S.data[i];}return null;}
@@ -933,8 +933,44 @@ function saveFavs(){store.set('shtil.favs.v1',S.favs);}
 var saveCoDeb=debounce(function(){store.set('shtil.co.v1',S.co);},200);
 function loadPersist(){var st=store.get('shtil.state.v1',{});if(st.wh&&WAREHOUSES[st.wh])S.wh=st.wh;if(st.cat&&catById(st.cat).id===st.cat)S.cat=st.cat;if(st.sub==='sale')S.sub='sale';if(st.sort&&SORTS.some(function(s){return s[0]===st.sort;}))S.sort=st.sort;if(st.view==='table'||st.view==='cards')S.view=st.view;if(st.filters&&typeof st.filters==='object')S.filters=st.filters;var c=store.get('shtil.cart.v1',[]);if(Array.isArray(c))S.cart=c.filter(function(it){return it&&it.sku&&it.qty>0;}).map(function(it){return {sku:String(it.sku),qty:Math.max(1,Math.floor(it.qty))};});var f=store.get('shtil.favs.v1',[]);if(Array.isArray(f))S.favs=f.map(String);var co=store.get('shtil.co.v1',{});if(co&&typeof co==='object')S.co=co;}
 var urlArt=null;
-function applyURL(){var u;try{u=new URLSearchParams(location.search);}catch(e){return;}var wh=u.get('wh');if(wh&&WAREHOUSES[wh])S.wh=wh;var cat=u.get('cat');if(cat&&catById(cat).id===cat)S.cat=cat;var sub=u.get('sub');S.sub=(sub==='sale')?'sale':S.sub;var q=u.get('q');if(q!=null)S.q=q;urlArt=u.get('art');}
-function syncURL(){try{var u=new URLSearchParams();if(DEMO)u.set('demo','1');u.set('wh',S.wh);if(S.cat!=='all')u.set('cat',S.cat);if(S.sub==='sale')u.set('sub','sale');if(S.q.trim())u.set('q',S.q.trim());if(S.modalSku){var mp=findP(S.modalSku);u.set('art',mp?mp.art:S.modalSku);}history.replaceState(null,'',location.pathname+'?'+u.toString());}catch(e){}}
+/* Алиасы склада и категорий в ссылке (как в каталоге): wh=vld/vl/bl/bal/kt, русские названия. */
+var WH_ALIASES={'балашиха':'bal','bal':'bal','balashikha':'bal','bl':'bal','владивосток':'vld','vld':'vld','vl':'vld','vladivostok':'vld','kt':'kt','москва':'kt','котельники':'kt','москва(котельники)':'kt','мск':'kt','msk':'kt','moscow':'kt'};
+var CAT_ALIASES={'все':'all','all':'all','сапборды':'sup','сапборд':'sup','sup':'sup','sapboard':'sup','катамараны':'cat','катамаран':'cat','catamaran':'cat','cat':'cat','каяки':'kayak','каяк':'kayak','kayak':'kayak','аксессуары':'acc','аксессуар':'acc','аксессуары для sup':'acc','accessory':'acc','accessories':'acc','acc':'acc','отопители':'heat','отопитель':'heat','автономные отопители':'heat','heater':'heat','heat':'heat'};
+/* Ссылка из HTML-письма: «&amp;cat=sup» приходит именем параметра «amp;cat» — снимаем префикс. */
+function fixAmpParams(u){var need=false;u.forEach(function(v,k){if(k.indexOf('amp;')===0)need=true;});if(!need)return u;var u2=new URLSearchParams();u.forEach(function(v,k){u2.append(k.replace(/^amp;/,''),v);});return u2;}
+function urlStateFromParams(u){
+  var o={};
+  var whKey=String(u.get('wh')||'').toLowerCase();whKey=WH_ALIASES[whKey]||whKey;if(whKey&&WAREHOUSES[whKey])o.wh=whKey;
+  var catRaw=String(u.get('cat')||'').toLowerCase();var catKey=CAT_ALIASES[catRaw]||catRaw;if(catKey&&catById(catKey).id===catKey)o.cat=catKey;
+  if(String(u.get('sub')||'')==='sale')o.sub='sale';
+  var q=u.get('q');if(q!=null)o.q=q;
+  var art=u.get('art');if(art)o.art=art;
+  return o;
+}
+function pageTitleText(){if(S.sub==='sale')return 'Распродажа — ШТИЛЬ';var n=String((WAREHOUSES[S.wh]||{}).name||'').replace(/\s*\(.*\)\s*/,'');return 'Склад '+n+' — ШТИЛЬ';}
+/* «Голая» ссылка (без wh) открывает Владивосток. */
+function applyURL(){var u;try{u=new URLSearchParams(location.search);u=fixAmpParams(u);}catch(e){return;}var o=urlStateFromParams(u);S.wh=o.wh||'vld';if(o.cat)S.cat=o.cat;if(o.sub)S.sub=o.sub;if(o.q!=null)S.q=o.q;urlArt=o.art||null;}
+var urlSyncFirst=true,lastURLQs=null;
+function syncURL(){try{
+  var u=new URLSearchParams();if(DEMO)u.set('demo','1');u.set('wh',S.wh);if(S.cat!=='all')u.set('cat',S.cat);if(S.sub==='sale')u.set('sub','sale');if(S.q.trim())u.set('q',S.q.trim());if(S.modalSku){var mp=findP(S.modalSku);u.set('art',mp?mp.art:S.modalSku);}
+  var qs=u.toString();var url=location.pathname+'?'+qs;
+  /* Смена состояния — новая запись истории (кнопка «назад» возвращает), без изменений — replace. */
+  if(urlSyncFirst||qs===lastURLQs)history.replaceState(null,'',url);else history.pushState(null,'',url);
+  urlSyncFirst=false;lastURLQs=qs;
+  document.title=pageTitleText();
+}catch(e){}}
+window.addEventListener('popstate',function(){
+  try{
+    var u=new URLSearchParams(location.search);u=fixAmpParams(u);
+    var o=urlStateFromParams(u);
+    S.wh=o.wh||S.wh;S.cat=o.cat||'all';S.sub=o.sub||'all';S.q=(o.q!=null?o.q:'');S.page=PAGE_SIZE;
+    lastURLQs=u.toString();urlSyncFirst=false;
+    renderAll();
+    if(els.searchInput){els.searchInput.value=S.q;els.searchClear.hidden=!S.q;}
+    if(o.art){urlArt=o.art;openUrlArtIfAny();}
+    else if(els.productModal.classList.contains('open'))closeOverlay(els.productModal);
+  }catch(e){}
+});
 var jsonpSeq=0;
 var jsonpSeq=0;
 function jsonp(url,params,timeout){return new Promise(function(resolve,reject){var q=url+(url.indexOf('?')>-1?'&':'?');var parts=[],k;for(k in params){parts.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k]));}var cb='__shtil_cb_'+(++jsonpSeq)+'_'+Date.now();var s=document.createElement('script'),done=false;function cleanup(){clearTimeout(t);if(window[cb]){window[cb]=function(){};setTimeout(function(){try{delete window[cb];}catch(e){window[cb]=undefined;}},60000);}if(s.parentNode)s.parentNode.removeChild(s);}var t=setTimeout(function(){if(done)return;done=true;cleanup();reject(new Error('Сервер не ответил. Проверьте связь и повторите.'));},timeout||20000);window[cb]=function(data){if(done)return;done=true;cleanup();resolve(data);};s.onerror=function(){if(done)return;done=true;cleanup();reject(new Error('Нет связи с сервером каталога.'));};s.src=q+parts.join('&')+'&cb='+encodeURIComponent(cb)+'&_='+Date.now();document.head.appendChild(s);});}
